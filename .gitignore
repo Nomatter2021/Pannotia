@@ -1,0 +1,4 @@
+worlds/*.pnw
+worlds/*.pnw.gz
+*.save
+*.fields

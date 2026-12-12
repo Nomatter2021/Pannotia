@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7.48 million years of Pannotia · a 3D geological history</title>
+<meta name="description" content="A 3D page that plays the geological history of an imagined world over 7.48 million years as a film at 60 frames per second: continents rise, mountains grow, rivers and lakes form, the sea level falls. The one-year view shows 12 months of weather at six eras: temperature, rain, snow, light, wind, ocean currents, clouds. Play, pause, scrub, change the colour layer, turn on drifting particles and clouds, drag to turn, pinch to zoom, tap a cell to read its numbers. With charts over time and through the year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2228;--panel:#163039;--line:#2d4f5a;--ink:#eaf3f4;--dim:#a6bec4;--acc:#ff7a59;--s1:#338ced}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(20px,2.4vw,26px);line-height:1.15;margin:0 0 8px;font-weight:800}
+p{margin:0 0 10px;max-width:68ch}
+.dim{color:var(--dim);font-size:14px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:0">
+<div class="wrap">
+<h1>7.48 million years of Pannotia</h1>
+<p>The first seven and a half million years of Pannotia, from the birth of the world. Watch the whole history as a film, or stop at an era to see its weather through a year.</p>
+</div>
+</header>
+
+<section class="band player">
+<style>
+.player .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.player .wrap{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
+.map{position:relative;aspect-ratio:1/1;background:#081419;border-radius:12px;overflow:hidden}
+@media(min-width:900px){.map{aspect-ratio:4/3}}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.map canvas:active{cursor:grabbing}
+.hud{position:absolute;left:10px;top:10px;background:rgba(8,20,25,.8);padding:4px 10px;border-radius:8px;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(8,20,25,.8);padding:4px 12px;border-radius:8px;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#081419;font-size:15px}
+.info{position:absolute;left:10px;bottom:10px;max-width:min(270px,calc(100% - 20px));background:rgba(8,20,25,.9);border:1px solid var(--line);border-radius:10px;padding:8px 34px 8px 12px;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;display:none}
+.info b{font-weight:600}
+.info button{position:absolute;right:2px;top:2px;width:32px;height:32px;border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;color:var(--dim)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.play{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#1a0d08;display:grid;place-items:center;cursor:pointer}
+.play svg{width:24px;height:24px;fill:currentColor}
+.when{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab{display:block;font-size:14px;color:var(--dim);margin-top:6px}
+.lab b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.buf{display:flex;gap:2px;height:4px;margin:-6px 0 8px}
+.buf i{flex:1;background:var(--line);border-radius:2px}
+.buf i.on{background:var(--dim)}
+.seg{border:0;margin:6px 0 10px;padding:0}
+.seg legend{font-size:14px;color:var(--dim);margin-bottom:6px;padding:0}
+.seg div{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:22px;cursor:pointer;font-size:15px}
+.seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:2px}
+.legend{margin:4px 0 14px;font-size:13px;color:var(--dim)}
+.legend .bar{height:12px;border-radius:6px}
+.legend .ticks{display:flex;justify-content:space-between}
+.legend .sw{display:flex;flex-wrap:wrap;gap:4px 12px}
+.legend .sw span{display:inline-flex;align-items:center;gap:6px}
+.legend .sw i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chips button,.months button{position:relative;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;font-size:14px;cursor:pointer;overflow:hidden;font-variant-numeric:tabular-nums}
+.chips button{padding:0 12px}
+.chips button.on,.months button.on{border-color:var(--acc);font-weight:600}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.months i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.read div{background:var(--panel);border-radius:10px;padding:8px 10px}
+.read b{display:block;font-size:clamp(17px,5.2vw,22px);line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{display:block;font-size:13px;line-height:1.3;color:var(--dim);min-height:2.6em}
+</style>
+<div class="wrap">
+<div class="map" id="map">
+<canvas id="gl" aria-label="Pannotia in 3D over 748 steps; drag to turn, pinch to zoom, tap a cell to read its numbers"></canvas>
+<div class="hud" id="hud">Step 0</div>
+<div class="hint" id="hint">Drag to turn · pinch to zoom · tap to read the numbers</div>
+<div class="info" id="info" role="status" aria-live="polite"><button type="button" id="infoX" aria-label="Close">×</button><div id="infoT"></div></div>
+<div class="load" id="load">Loading the data…</div>
+</div>
+<div class="ctl">
+<fieldset class="seg" id="view"><legend>View</legend><div>
+<input type="radio" name="view" id="v0" value="0" checked><label for="v0">History</label>
+<input type="radio" name="view" id="v1" value="1"><label for="v1">One year</label>
+</div></fieldset>
+<div class="top">
+<button class="play" id="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="ico" d="M7 4l13 8-13 8z"/></svg></button>
+<div><div class="when" id="when">Birth of the world</div><div class="fr" id="fr">step 0 · frame 1/188</div></div>
+</div>
+<div id="histCtl">
+<label class="lab" for="tm">Time in the history</label>
+<input type="range" id="tm" min="0" max="18700" value="0">
+<div class="buf" id="buf" aria-hidden="true"></div>
+<label class="lab" for="spf">One frame (40,000 years) lasts <b id="spfv">0.5 s</b></label>
+<input type="range" id="spf" min="0" max="3" step="1" value="1">
+</div>
+<div id="yearCtl" hidden>
+<span class="lab">Era, in million years</span>
+<div class="chips" id="ms"></div>
+<div class="months" id="months"></div>
+<label class="lab" for="ym">Time in the year</label>
+<input type="range" id="ym" min="0" max="1200" value="0">
+<label class="lab" for="spm">One month lasts <b id="spmv">1 s</b></label>
+<input type="range" id="spm" min="0" max="4" step="1" value="2">
+</div>
+<fieldset class="seg" id="mode"><legend>Blending between frames</legend><div>
+<input type="radio" name="mode" id="m0" value="0"><label for="m0">Linear</label>
+<input type="radio" name="mode" id="m1" value="1" checked><label for="m1">Smooth</label>
+</div></fieldset>
+<fieldset class="seg" id="layer"><legend>Colour layer</legend><div>
+<input type="radio" name="layer" id="l0" value="0" checked><label for="l0">Nature</label>
+<input type="radio" name="layer" id="l1" value="1"><label for="l1">Height</label>
+<input type="radio" name="layer" id="l2" value="2"><label for="l2">Rain</label>
+<input type="radio" name="layer" id="l3" value="3"><label for="l3">Temperature</label>
+<input type="radio" name="layer" id="l4" value="4"><label for="l4" id="l4l" hidden>Light</label>
+</div></fieldset>
+<div class="legend" id="legend"></div>
+<fieldset class="seg" id="riv"><legend>Rivers</legend><div>
+<input type="radio" name="riv" id="r1" value="1" checked><label for="r1">Large</label>
+<input type="radio" name="riv" id="r2" value="2"><label for="r2">All</label>
+<input type="radio" name="riv" id="r0" value="0"><label for="r0">Off</label>
+</div></fieldset>
+<fieldset class="seg" id="flow"><legend>Drifting particles</legend><div>
+<input type="radio" name="flow" id="f1" value="1" checked><label for="f1">Wind</label>
+<input type="radio" name="flow" id="f2" value="2"><label for="f2">Currents</label>
+<input type="radio" name="flow" id="f0" value="0"><label for="f0">Off</label>
+</div></fieldset>
+<fieldset class="seg" id="cloud"><legend>Clouds</legend><div>
+<input type="radio" name="cloud" id="k1" value="1"><label for="k1">On</label>
+<input type="radio" name="cloud" id="k0" value="0" checked><label for="k0">Off</label>
+</div></fieldset>
+<p class="dim" id="flowNote"></p>
+<label class="lab" for="ex">Height exaggeration <b id="exv">×80</b></label>
+<input type="range" id="ex" min="10" max="150" step="10" value="80">
+<fieldset class="seg" id="cam"><legend>Camera</legend><div>
+<input type="radio" name="cam" id="c1" value="1" checked><label for="c1">Slow turn</label>
+<input type="radio" name="cam" id="c0" value="0"><label for="c0">Still</label>
+</div></fieldset>
+<div class="read">
+<div><b id="rS">–</b><span id="rSl">sea level</span></div>
+<div><b id="rL">–</b><span id="rLl">land</span></div>
+<div><b id="rP">–</b><span id="rPl">highest peak</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="yearSec" hidden>
+<div class="wrap">
+<h2 id="ysh">One year</h2>
+<p class="dim">Dots are the 12 months; the line follows the chosen blending; the orange mark is the time shown. Tap or drag sideways to move through the year.</p>
+<div class="charts" id="ycharts"></div>
+</div>
+</section>
+
+<section class="band">
+<style>
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:14px}
+figure{margin:0;background:var(--panel);border-radius:12px;padding:12px 12px 6px;position:relative}
+figcaption{font-size:14px;color:var(--dim);margin-bottom:2px}
+figure svg{display:block;width:100%;touch-action:pan-y;cursor:pointer}
+.g{stroke:#ffffff1c;stroke-width:1}
+.ax{fill:var(--dim);font-size:13px}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round}
+.mk{stroke:var(--acc);stroke-width:1.5}
+.mkd{fill:var(--acc);stroke:var(--panel);stroke-width:2}
+.hv{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}
+.tip{position:absolute;pointer-events:none;background:#0a181d;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:13px;display:none;white-space:nowrap;top:30px}
+</style>
+<div class="wrap">
+<h2 id="sh">Sea level, land, climate and mountains over 748 steps</h2>
+<p class="dim">The horizontal axis is million years since the birth of the world; each point is one frame (40,000 years); the orange mark is the time shown. Tap or drag sideways on a chart to go to that time.</p>
+<div class="charts" id="charts"></div>
+</div>
+</section>
+
+<section class="band">
+<style>
+.notes ul{margin:8px 0 0;padding-left:20px;max-width:75ch}
+.notes li{margin-bottom:6px}
+</style>
+<div class="wrap notes">
+<h2>Reading this page</h2>
+<ul>
+<li>Pannotia is a flat world, 22,500 km on each side, divided into cells of 50 km.</li>
+<li>History: 188 frames, 40,000 years apart. The first frame is the birth of the world, when it is one flat plain and one ocean, with no climate yet.</li>
+<li>One year: at six eras, see 12 months of weather: temperature, rain, snow, light, wind, ocean currents and clouds.</li>
+<li>Heights are exaggerated so the mountains are easy to see; change it with "Height exaggeration".</li>
+<li>The nature colours, the cloud texture and the drifting particles are drawn to be easy to read. The particles show only direction and relative strength; current particles move faster than the real currents so they can be seen. Tap a cell to read its numbers.</li>
+<li id="sz">Data downloaded: –</li>
+</ul>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(x,d=1)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const pow10=e=>'10'+String(e).replace('-','⁻').replace(/\d/g,c=>SUP[c]);
+const SPF=[0.25,0.5,1,2];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={t:0,play:!RM,spf:0.5,mode:1,layer:0,riv:1,ex:80,spin:!RM,pick:-1,flow:1,cloud:0,view:0,mi:5,tm:0,spm:1};
+const SPM=[0.25,0.5,1,2,4];
+// weights on the frames around a time
+const wts=(u,mode)=>{if(mode===0)return[0,1-u,u,0];const u2=u*u,u3=u2*u;return[.5*(-u+2*u2-u3),.5*(2-5*u2+3*u3),.5*(u+4*u2-3*u3),.5*(u3-u2)];};
+// months around tm (the year wraps), and a value of 12 monthly numbers at tm
+const mons=tm=>{const m=((Math.floor(tm)%12)+12)%12;return[(m+11)%12,m,(m+1)%12,(m+2)%12];};
+const atm=(a,tm,mode)=>{const w=wts(tm-Math.floor(tm),mode),k=mons(tm);return w[0]*a[k[0]]+w[1]*a[k[1]]+w[2]*a[k[2]]+w[3]*a[k[3]];};
+
+// --- shaders ---
+const SKY_VS=`#version 300 es
+const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.));
+out float vy;void main(){vec2 p=P[gl_VertexID];vy=p.y*.5+.5;gl_Position=vec4(p,.999,1.);}`;
+const SKY_FS=`#version 300 es
+precision mediump float;in float vy;out vec4 o;
+void main(){o=vec4(mix(vec3(.20,.33,.37),vec3(.03,.08,.10),pow(clamp(vy,0.,1.),.7)),1.);}`;
+const TER_VS=`#version 300 es
+precision highp float;precision highp usampler2D;
+uniform usampler2D uH0,uH1,uH2,uH3,uA1,uA2;
+uniform vec4 uW;uniform float uT,uG,uK,uBase,uHS,uHO;uniform mat4 uPV;
+out vec3 vP,vN;out float vWall,vSea,vLake,vRiv,vDep,vRain,vTemp,vS;out vec2 vG,vUv;
+float hA(usampler2D t,ivec2 c){return float(texelFetch(t,c,0).r)*uHS-uHO;}
+float hL(ivec2 c){return mix(hA(uH1,c),hA(uH2,c),uT);}
+void main(){
+ float n2=uG+2.;vec2 g=vec2(mod(float(gl_VertexID),n2),floor(float(gl_VertexID)/n2));
+ float wall=(g.x<.5||g.y<.5||g.x>uG+.5||g.y>uG+.5)?1.:0.;
+ int G=int(uG);ivec2 c=ivec2(clamp(g-1.,vec2(0.),vec2(uG-1.)));
+ vec2 xy=(vec2(c)+.5)/uG*2.-1.;
+ float h=uW.x*hA(uH0,c)+uW.y*hA(uH1,c)+uW.z*hA(uH2,c)+uW.w*hA(uH3,c);
+ float hl=hL(ivec2(max(c.x-1,0),c.y)),hr=hL(ivec2(min(c.x+1,G-1),c.y)),hu=hL(ivec2(c.x,max(c.y-1,0))),hd=hL(ivec2(c.x,min(c.y+1,G-1)));
+ float dx=2./uG;
+ vN=normalize(vec3(-(hr-hl)*uK/(2.*dx),1.,-(hd-hu)*uK/(2.*dx)));
+ uvec4 a=texelFetch(uA1,c,0),b=texelFetch(uA2,c,0);
+ vSea=mix(float(a.r&1u),float(b.r&1u),uT);
+ vLake=mix(float((a.r>>1u)&1u),float((b.r>>1u)&1u),uT);
+ vRiv=mix(float(a.r>>2u),float(b.r>>2u),uT);
+ vDep=mix(float(a.g),float(b.g),uT);vRain=mix(float(a.b),float(b.b),uT);vTemp=mix(float(a.a),float(b.a),uT);
+ vS=h;vG=vec2(c);vUv=(vec2(c)+.5)/uG;vWall=wall;
+ vec3 p=vec3(xy.x,wall>.5?uBase:h*uK,xy.y);
+ vP=p;gl_Position=uPV*vec4(p,1.);
+}`;
+const TER_FS=`#version 300 es
+precision highp float;precision highp sampler2DArray;
+uniform int uLay,uYear;uniform float uRiv,uClim,uPickOn,uT,uCloud,uTime,uHk;uniform vec2 uPick;uniform vec3 uCam,uSun,uFog;
+uniform ivec4 uMo;uniform vec4 uMw,uYk;
+uniform sampler2D uTrail,uCA,uCB,uNz;uniform sampler2DArray uYT,uYR,uYL,uYC;
+in vec3 vP,vN;in float vWall,vSea,vLake,vRiv,vDep,vRain,vTemp,vS;in vec2 vG,vUv;out vec4 o;
+vec3 r3(vec3 a,vec3 b,vec3 c,float x){return x<.5?mix(a,b,x*2.):mix(b,c,x*2.-1.);}
+float ipm(sampler2DArray s){return 255.*dot(uMw,vec4(texture(s,vec3(vUv,float(uMo.x))).r,texture(s,vec3(vUv,float(uMo.y))).r,texture(s,vec3(vUv,float(uMo.z))).r,texture(s,vec3(vUv,float(uMo.w))).r));}
+vec3 biome(float r,float T,float ny){
+ vec3 c=mix(vec3(.80,.70,.50),vec3(.66,.64,.40),smoothstep(100.,300.,r));
+ c=mix(c,vec3(.45,.57,.30),smoothstep(300.,700.,r));
+ c=mix(c,vec3(.20,.42,.22),smoothstep(700.,1600.,r));
+ c=mix(c,vec3(.09,.32,.15),smoothstep(1600.,3000.,r)*smoothstep(14.,24.,T));
+ c=mix(c,vec3(.56,.55,.47),smoothstep(3.,-5.,T)*.85);
+ c=mix(c,vec3(.62,.58,.52),(1.-smoothstep(150.,350.,r))*smoothstep(8.,0.,T)*.6);
+ return mix(c,vec3(.47,.44,.41),smoothstep(.86,.62,ny));
+}
+vec3 hyps(float h){
+ vec3 c=mix(vec3(.25,.50,.30),vec3(.62,.62,.38),smoothstep(0.,800.,h));
+ c=mix(c,vec3(.60,.45,.31),smoothstep(800.,2200.,h));
+ c=mix(c,vec3(.52,.46,.43),smoothstep(2200.,4000.,h));
+ return mix(c,vec3(.96,.96,.97),smoothstep(4000.,6500.,h));
+}
+void main(){
+ float d=length(uCam-vP);float fog=clamp((d-1.3)/5.5,0.,.5);
+ if(vWall>.01){vec3 c=mix(vec3(.25,.21,.17),vec3(.05,.08,.09),vWall);o=vec4(mix(c,uFog,fog),1.);return;}
+ float sea=smoothstep(.35,.65,vSea),lake=smoothstep(.35,.65,vLake)*(1.-sea),wat=max(sea,lake);
+ vec3 n=normalize(mix(normalize(vN),vec3(0.,1.,0.),wat));
+ float dif=max(dot(n,uSun),0.);
+ float r=vRain*vRain,T=vTemp*.5-68.,dq=vDep*.5,dep=dq*dq;
+ bool yr=uYear==1;
+ float Ts=yr?ipm(uYT)*uYk.y-uYk.x-uHk*max(vS,0.)*(1.-sea):T;
+ vec3 land;
+ if(uLay==1)land=hyps(vS);
+ else if(uLay==2){float rr=yr?ipm(uYR)*uYk.z:r;land=yr?mix(vec3(.93,.94,.88),vec3(.03,.25,.55),smoothstep(0.,10.,rr)*.7+smoothstep(0.,2.5,rr)*.3)
+   :mix(vec3(.93,.94,.88),vec3(.03,.25,.55),smoothstep(0.,3000.,rr)*.7+smoothstep(0.,800.,rr)*.3);}
+ else if(uLay==3){float x=Ts<0.?.5+.5*max(Ts,-30.)/30.:.5+.5*min(Ts,30.)/30.;land=r3(vec3(.23,.39,.86),vec3(.92,.91,.88),vec3(.85,.26,.22),x);}
+ else{land=biome(r,T,normalize(vN).y);land=mix(land,vec3(.96,.97,.99),smoothstep(-2.,-10.,Ts));}
+ if(uLay!=1)land=mix(vec3(.55,.52,.47),land,uClim);
+ vec3 c=land*(.30+.85*dif);
+ if(uLay==4&&yr){float l=clamp(ipm(uYL)*uYk.w,0.,1.);c=c*(.3+.7*l)+vec3(1.,.84,.37)*.22*l*l;}
+ if(uRiv>0.){float a=smoothstep(uRiv-.6,uRiv+1.4,vRiv)*(1.-wat)*(.55+.45*smoothstep(uRiv,uRiv+8.,vRiv));c=mix(c,vec3(.16,.44,.80)*(.55+.45*dif),a);}
+ vec3 wc=mix(vec3(.24,.60,.64),vec3(.03,.13,.28),smoothstep(0.,4500.,dep));
+ if(lake>sea)wc=mix(vec3(.22,.50,.66),vec3(.08,.27,.45),smoothstep(0.,300.,dep));
+ if(uLay==3)wc=mix(wc,vec3(.30,.36,.40),.5);
+ vec3 V=normalize(uCam-vP);float sp=pow(max(dot(reflect(-uSun,n),V),0.),60.);
+ c=mix(c,wc*(.62+.38*dif)+vec3(1.,.95,.82)*sp*.55,wat);
+ vec4 tr=texture(uTrail,vUv);c=c*(1.-tr.a)+tr.rgb;
+ if(uCloud>0.){float cv=yr?ipm(uYC)/255.:mix(texture(uCA,vUv).r,texture(uCB,vUv).r,uT)*uClim;
+  float nz=texture(uNz,vUv*2.3+vec2(uTime*.004,uTime*.0015)).r*.62+texture(uNz,vUv*5.7+vec2(.37-uTime*.003,.61)).r*.38;
+  float a=smoothstep(.55,.85,cv*.5+nz*.6)*smoothstep(.3,.7,cv)*.8;c=mix(c,vec3(.95,.96,.98)*(.72+.28*dif),a);}
+ if(uPickOn>0.){float e=length(vG-uPick);c=mix(c,vec3(1.,.48,.35),smoothstep(1.9,1.4,e)*smoothstep(.7,1.2,e));}
+ o=vec4(mix(c,uFog,fog),1.);
+}`;
+const PICK_FS=`#version 300 es
+precision highp float;uniform float uG;in vec3 vP,vN;in float vWall,vSea,vLake,vRiv,vDep,vRain,vTemp,vS;in vec2 vG;out vec4 o;
+void main(){if(vWall>.01){o=vec4(0.);return;}vec2 c=clamp(floor(vG+.5),vec2(0.),vec2(uG-1.));float i=c.y*uG+c.x;
+ o=vec4(mod(i,256.)/255.,mod(floor(i/256.),256.)/255.,floor(i/65536.)/255.,1.);}`;
+
+const FADE_VS=`#version 300 es
+const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.));void main(){gl_Position=vec4(P[gl_VertexID],0.,1.);}`;
+const FADE_FS=`#version 300 es
+precision mediump float;out vec4 o;void main(){o=vec4(0.);}`;
+const LINE_VS=`#version 300 es
+in vec2 aP;in vec4 aC;out vec4 vC;void main(){vC=aC;gl_Position=vec4(aP.x*2.-1.,aP.y*2.-1.,0.,1.);}`;
+const LINE_FS=`#version 300 es
+precision mediump float;in vec4 vC;out vec4 o;void main(){o=vC;}`;
+
+// --- 4x4 matrices, column-major ---
+const persp=(fy,a,n,f)=>{const t=1/Math.tan(fy/2);return[t/a,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];};
+const look=(e,c)=>{let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let l=Math.hypot(...z);z=z.map(v=>v/l);let x=[z[2],0,-z[0]];l=Math.hypot(...x)||1;x=x.map(v=>v/l);const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];};
+const mul=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;};
+
+// the bytes of a data block
+async function pngBytes(buf){
+  if(typeof DecompressionStream==='undefined')throw new Error('this browser cannot unpack the data yet (it needs Chrome 80+, Safari 16.4+ or Firefox 113+).');
+  const u8=new Uint8Array(buf),dv=new DataView(buf),parts=[];let p=8,w=0,h=0;
+  while(p+8<=u8.length){const len=dv.getUint32(p),ty=String.fromCharCode(u8[p+4],u8[p+5],u8[p+6],u8[p+7]);
+    if(ty==='IHDR'){w=dv.getUint32(p+8);h=dv.getUint32(p+12);}else if(ty==='IDAT')parts.push(u8.subarray(p+8,p+8+len));else if(ty==='IEND')break;p+=12+len;}
+  const s=new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'));
+  const raw=new Uint8Array(await new Response(s).arrayBuffer());
+  if(raw.length!==h*(w+1))throw new Error('a data block is damaged');
+  const out=new Uint8Array(w*h);
+  for(let r=0;r<h;r++){if(raw[r*(w+1)]!==0)throw new Error('a data block uses an unknown filter');out.set(raw.subarray(r*(w+1)+1,(r+1)*(w+1)),r*w);}
+  return out;
+}
+
+async function main(){
+  const mr=await fetch('data/meta.json');if(!mr.ok)throw new Error('could not load data/meta.json ('+mr.status+')');
+  const M=await mr.json();
+  const G=M.grid[0],N=G*G,NF=M.steps.length,CK=M.chunk,NC=M.files.length,E=M.enc,S=M.stats;
+  const LAST=NF-1;
+  $('tm').max=LAST*100;
+  $('buf').innerHTML='<i></i>'.repeat(NC);const bufEls=[...$('buf').children];
+
+  // --- data blocks, loaded in turn ---
+  const bytes=new Array(NC).fill(null);let got=0,loadingNow=-1;
+  const dec=new Map(),decoding=new Map();
+  const kOf=ci=>Math.min(CK,NF-ci*CK);
+  async function decodeChunk(ci){
+    const raw=await pngBytes(bytes[ci]),K=kOf(ci);
+    if(raw.length!==K*6*N)throw new Error('block '+ci+' has the wrong size');
+    const P=(p,f)=>raw.subarray((p*K+f)*N,(p*K+f+1)*N);
+    const fr=[];let h=null,a=null;
+    for(let f=0;f<K;f++){
+      const lo=P(0,f),hi=P(1,f),fl=P(2,f),dp=P(3,f),rn=P(4,f),tp=P(5,f),H=new Uint16Array(N),A=new Uint8Array(4*N);
+      if(f===0){for(let i=0;i<N;i++){H[i]=lo[i]|(hi[i]<<8);const j=4*i;A[j]=fl[i];A[j+1]=dp[i];A[j+2]=rn[i];A[j+3]=tp[i];}}
+      else{for(let i=0;i<N;i++){H[i]=(h[i]+(lo[i]|(hi[i]<<8)))&65535;const j=4*i;A[j]=(a[j]+fl[i])&255;A[j+1]=(a[j+1]+dp[i])&255;A[j+2]=(a[j+2]+rn[i])&255;A[j+3]=(a[j+3]+tp[i])&255;}}
+      fr.push({h:H,a:A});h=H;a=A;
+    }
+    return fr;
+  }
+  const frameOf=fi=>{
+    if(fi>=10000){const y=yData[fi-10000];if(y)return y.frame;loadYear(fi-10000);return null;}
+    const ci=Math.floor(fi/CK),d=dec.get(ci);
+    if(d){dec.delete(ci);dec.set(ci,d);return d[fi-ci*CK];}
+    if(bytes[ci]&&!decoding.has(ci))decoding.set(ci,decodeChunk(ci).then(fr=>{dec.set(ci,fr);decoding.delete(ci);while(dec.size>3)dec.delete(dec.keys().next().value);need=true;}).catch(fail));
+    return null;
+  };
+  const wantChunk=()=>Math.min(NC-1,Math.floor(Math.max(0,Math.floor(st.t)-1)/CK));
+  async function loader(){
+    for(;;){
+      let ci=-1;const w=wantChunk();
+      for(let k=0;k<NC;k++){const c=(w+k)%NC;if(!bytes[c]){ci=c;break;}}
+      if(ci<0)break;
+      loadingNow=ci;
+      const r=await fetch(M.files[ci]);if(!r.ok)throw new Error('could not load '+M.files[ci]+' ('+r.status+')');
+      bytes[ci]=await r.arrayBuffer();got+=bytes[ci].byteLength;bufEls[ci].classList.add('on');need=true;
+      if(ci===0&&$('load'))$('load').textContent='Unpacking the first frame…';
+    }
+    loadingNow=-1;
+  }
+
+  // --- GL ---
+  const canvas=$('gl');
+  const gl=canvas.getContext('webgl2',{antialias:true});
+  if(!gl)throw new Error('This device has no WebGL2, so the page cannot draw the 3D map.');
+  const mk=(vs,fs)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));gl.attachShader(p,o);}
+    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}return {p,u};};
+  const sky=mk(SKY_VS,SKY_FS),ter=mk(TER_VS,TER_FS),pick=mk(TER_VS,PICK_FS),fade=mk(FADE_VS,FADE_FS),line=mk(LINE_VS,LINE_FS);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  const newTex=(fmt)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,fmt,G,G);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
+  // four slots hold frames k-1 .. k+2
+  const slots=Array.from({length:4},()=>({fi:-1,h:newTex(gl.R16UI),a:newTex(gl.RGBA8UI)}));
+  const upload=(s,fi,f)=>{gl.bindTexture(gl.TEXTURE_2D,s.h);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,G,G,gl.RED_INTEGER,gl.UNSIGNED_SHORT,f.h);
+    gl.bindTexture(gl.TEXTURE_2D,s.a);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,G,G,gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,f.a);s.fi=fi;};
+  // the slot for each of the four frames; false when a frame is not decoded yet
+  const bindFrames=(want)=>{
+    const use=[];let ok=true;
+    for(const fi of want){let s=slots.find(x=>x.fi===fi);
+      if(!s){const f=frameOf(fi);if(f){s=slots.find(x=>!want.includes(x.fi));upload(s,fi,f);}}
+      if(!s){ok=false;s=slots.find(x=>x.fi>=0)||slots[0];}
+      use.push(s);}
+    return {use,ok};
+  };
+  // grid: (G+2)^2 vertices from gl_VertexID, one per cell; the outer ring makes the sides of the block
+  const n2=G+2,idx=new Uint32Array((n2-1)*(n2-1)*6);let q=0;
+  for(let j=0;j<n2-1;j++)for(let i=0;i<n2-1;i++){const a=j*n2+i,b=a+1,c=a+n2,d=c+1;idx[q++]=a;idx[q++]=c;idx[q++]=b;idx[q++]=b;idx[q++]=c;idx[q++]=d;}
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  const empty=gl.createVertexArray();
+  const sun=[-0.62,0.5,-0.45],sl=Math.hypot(...sun);
+  for(const P of [ter,pick]){gl.useProgram(P.p);const u=P.u;
+    ['uH0','uH1','uH2','uH3','uA1','uA2'].forEach((k,i)=>gl.uniform1i(u[k],i));
+    gl.uniform1f(u.uG,G);gl.uniform1f(u.uBase,-0.07);gl.uniform1f(u.uHS,E.h_step);gl.uniform1f(u.uHO,E.h_off);}
+  gl.useProgram(ter.p);gl.uniform3f(ter.u.uSun,sun[0]/sl,sun[1]/sl,sun[2]/sl);gl.uniform3f(ter.u.uFog,.20,.33,.37);
+  gl.uniform1i(ter.u.uTrail,6);gl.uniform1i(ter.u.uCA,7);gl.uniform1i(ter.u.uCB,8);gl.uniform1i(ter.u.uNz,9);
+  // noise for the look of the clouds
+  {const NZ=256,d=new Uint8Array(NZ*NZ),acc=new Float32Array(NZ*NZ);let sd=12345;const rn=()=>((sd=(sd*1103515245+12345)>>>0)/4294967296);
+   for(const [P,amp] of [[8,.5],[16,.3],[32,.2]]){const g=new Float32Array(P*P).map(rn);
+     for(let y=0;y<NZ;y++)for(let x=0;x<NZ;x++){let fx=x/NZ*P,fy=y/NZ*P;const ix=fx|0,iy=fy|0;fx-=ix;fy-=iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+       const a=g[iy*P+ix],b=g[iy*P+(ix+1)%P],c=g[((iy+1)%P)*P+ix],e=g[((iy+1)%P)*P+(ix+1)%P];acc[y*NZ+x]+=amp*((a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+e*fx)*fy);}}
+   for(let i=0;i<d.length;i++)d[i]=Math.round(acc[i]*255);
+   const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,NZ,NZ,0,gl.RED,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);
+   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v);}
+
+  // --- wind, current, cloud ---
+  const FL=M.flow,NCC=FL.nx*FL.ny,FC=FL.factor;let FP=null;
+  const s8=v=>(v<<24)>>24;
+  async function loadFlow(){
+    const r=await fetch(FL.file);if(!r.ok)throw new Error('could not load '+FL.file+' ('+r.status+')');
+    const buf=await r.arrayBuffer();got+=buf.byteLength;const raw=await pngBytes(buf);
+    if(raw.length!==6*NF*NCC)throw new Error('the wind block has the wrong size');
+    const P=[];for(let p=0;p<6;p++){const a=raw.slice(p*NF*NCC,(p+1)*NF*NCC);for(let i=NCC;i<a.length;i++)a[i]=(a[i]+a[i-NCC])&255;P.push(a);}
+    FP=P;cloudK=-1;need=true;flowNote();
+  }
+  const lin2=(pl,k,u,c,sgn)=>{const a=pl[k*NCC+c],b=pl[(k+1)*NCC+c];return sgn?s8(a)+(s8(b)-s8(a))*u:a+(b-a)*u;};
+  const WU=new Float32Array(NCC),WV=new Float32Array(NCC);
+  const fieldNow=(w)=>{const cur=st.flow===2;
+    if(w.year){const y=yData[st.mi];if(!y)return;const pu=cur?y.CU:y.WU,pv=cur?y.CV:y.WV,sc=cur?YE.cur_scale:YE.wind_scale,mw=wts(st.tm-Math.floor(st.tm),st.mode),mo=mons(st.tm);
+      for(let c=0;c<NCC;c++){let a=0,b=0;for(let j=0;j<4;j++){if(!mw[j])continue;const o=mo[j]*NCC+c;a+=mw[j]*s8(pu[o]);b+=mw[j]*s8(pv[o]);}WU[c]=a*sc;WV[c]=b*sc;}return;}
+    const pu=FP[cur?2:0],pv=FP[cur?3:1],sc=cur?FL.cur_scale:FL.wind_scale;
+    for(let c=0;c<NCC;c++){WU[c]=lin2(pu,w.k,w.u,c,true)*sc;WV[c]=lin2(pv,w.k,w.u,c,true)*sc;}};
+  // trail texture: particles drawn in map space, then laid on the ground
+  const TR=innerWidth<700?768:1024;
+  const trT=gl.createTexture();gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,trT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,TR,TR,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  const tfb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,tfb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,trT,0);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  const cloudT=[0,1].map(i=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.R8,FL.nx,FL.ny);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;});
+  let cloudK=-1;
+  const cloudUp=k=>{if(!FP||cloudK===k)return;[k,k+1].forEach((f,i)=>{gl.activeTexture(gl.TEXTURE7+i);gl.bindTexture(gl.TEXTURE_2D,cloudT[i]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,FL.nx,FL.ny,gl.RED,gl.UNSIGNED_BYTE,FP[4].subarray(f*NCC,(f+1)*NCC));});cloudK=k;};
+  const NP=innerWidth<700?3500:7000,PA=new Float32Array(NP*4);
+  const LV=new Float32Array(NP*12),lvb=gl.createBuffer(),lvao=gl.createVertexArray();
+  gl.bindVertexArray(lvao);gl.bindBuffer(gl.ARRAY_BUFFER,lvb);gl.bufferData(gl.ARRAY_BUFFER,LV.byteLength,gl.DYNAMIC_DRAW);
+  {const aP=gl.getAttribLocation(line.p,'aP'),aC=gl.getAttribLocation(line.p,'aC');
+   gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(aC);gl.vertexAttribPointer(aC,4,gl.FLOAT,false,24,8);}
+  gl.bindVertexArray(null);
+  const sample=(x,y)=>{let fx=x/FC-.5,fy=y/FC-.5;const C1=FL.nx-1.001;fx=fx<0?0:fx>C1?C1:fx;fy=fy<0?0:fy>C1?C1:fy;
+    const ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,o=iy*FL.nx+ix,n=FL.nx;
+    return [(WU[o]*(1-ax)+WU[o+1]*ax)*(1-ay)+(WU[o+n]*(1-ax)+WU[o+n+1]*ax)*ay,(WV[o]*(1-ax)+WV[o+1]*ax)*(1-ay)+(WV[o+n]*(1-ax)+WV[o+n+1]*ax)*ay];};
+  let seaNow=null;
+  const isSea=(x,y)=>!seaNow||(seaNow[4*((y|0)*G+(x|0))]&1)===1;
+  const seed=(i,first)=>{const cur=st.flow===2;let x=0,y=0;
+    for(let k=0;k<30;k++){x=Math.random()*G;y=Math.random()*G;if(!cur)break;const v=sample(x,y);if(isSea(x,y)&&Math.hypot(v[0],v[1])>.08*(st.view===1?YE.cur_max:FL.cur_max))break;}
+    PA[i*4]=x;PA[i*4+1]=y;PA[i*4+2]=first?Math.random()*150:0;PA[i*4+3]=60+Math.random()*120;};
+  let seeded=-1;
+  const clearTrail=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,tfb);gl.viewport(0,0,TR,TR);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);};
+  // particle speed on the map
+  const KW=()=>st.view===1?.08:.12,KC=()=>st.view===1?.08*(YE.wind_scale/YE.cur_scale):.12*(FL.wind_scale/FL.cur_scale);
+  const stepTrail=w=>{
+    if(w.year?!yData[st.mi]:!FP)return;fieldNow(w);const cur=st.flow===2,K=cur?KC():KW();
+    if(seeded!==st.flow){for(let i=0;i<NP;i++)seed(i,true);seeded=st.flow;clearTrail();}
+    let n=0;
+    for(let i=0;i<NP;i++){
+      const x=PA[i*4],y=PA[i*4+1],v=sample(x,y),nx=x+v[0]*K,ny=y-v[1]*K;
+      if(++PA[i*4+2]>PA[i*4+3]||nx<0||ny<0||nx>=G||ny>=G||(cur&&!isSea(nx,ny))){seed(i,false);continue;}
+      const a=1.,r=cur?.5:1.,g=cur?.92:1.,b=1.;
+      const p=n*12;LV[p]=x/G;LV[p+1]=y/G;LV[p+2]=r;LV[p+3]=g;LV[p+4]=b;LV[p+5]=a;LV[p+6]=nx/G;LV[p+7]=ny/G;LV[p+8]=r;LV[p+9]=g;LV[p+10]=b;LV[p+11]=a;n++;
+      PA[i*4]=nx;PA[i*4+1]=ny;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,tfb);gl.viewport(0,0,TR,TR);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
+    gl.useProgram(fade.p);gl.bindVertexArray(empty);gl.blendColor(0,0,0,.94);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.useProgram(line.p);gl.bindVertexArray(lvao);gl.bindBuffer(gl.ARRAY_BUFFER,lvb);gl.bufferSubData(gl.ARRAY_BUFFER,0,LV,0,n*12);
+    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.LINES,0,n*2);
+    gl.disable(gl.BLEND);gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  };
+  const flowNote=()=>{const y=st.view===1;
+    $('flowNote').textContent=(y?!yData[st.mi]:!FP)?'Loading wind, currents, clouds…':st.flow===2?`Surface currents, ${y?'monthly':'yearly mean'}, strongest about ${nf((y?YE.cur_max:FL.cur_max)*100,1)} cm/s; the particles move faster than the real currents so they can be seen.`:
+      st.flow===1?`Wind, ${y?'monthly':'yearly mean'}, strongest about ${nf(y?YE.wind_max:FL.wind_max,1)} m/s; the particles show direction and strength, not the real speed.`:'';};
+  // --- one year at the milestones ---
+  const YS=M.years.list,YE=M.years.enc,yData=YS.map(()=>null),yBusy=YS.map(()=>false),YID=10000;
+  const yPos=i=>YS[i].step/(M.steps[1]-M.steps[0]);
+  async function loadYear(i){
+    if(yData[i]||yBusy[i])return;yBusy[i]=true;
+    try{const r=await fetch(YS[i].file);if(!r.ok)throw new Error('could not load '+YS[i].file+' ('+r.status+')');
+      const buf=await r.arrayBuffer();got+=buf.byteLength;const raw=await pngBytes(buf);
+      if(raw.length!==6*N+96*NCC)throw new Error('the one-year block has the wrong size');
+      const H=new Uint16Array(N),A=new Uint8Array(4*N),P=p=>raw.subarray(p*N,(p+1)*N),lo=P(0),hi=P(1),fl=P(2),dp=P(3),rn=P(4),tp=P(5);
+      for(let k=0;k<N;k++){H[k]=lo[k]|(hi[k]<<8);const j=4*k;A[j]=fl[k];A[j+1]=dp[k];A[j+2]=rn[k];A[j+3]=tp[k];}
+      const g=q=>raw.slice(6*N+q*12*NCC,6*N+(q+1)*12*NCC);
+      yData[i]={frame:{h:H,a:A},T:g(0),R:g(1),L:g(2),C:g(3),WU:g(4),WV:g(5),CU:g(6),CV:g(7)};need=true;flowNote();
+    }catch(e){fail(e);}finally{yBusy[i]=false;}
+  }
+  const yTex=[0,1,2,3].map(q=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE10+q);gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.R8,FL.nx,FL.ny,12);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D_ARRAY,k,v);return t;});
+  let yTexOf=-1;
+  const yUp=i=>{const y=yData[i];if(!y)return false;if(yTexOf===i)return true;
+    [y.T,y.R,y.L,y.C].forEach((a,q)=>{gl.activeTexture(gl.TEXTURE10+q);gl.bindTexture(gl.TEXTURE_2D_ARRAY,yTex[q]);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,0,FL.nx,FL.ny,12,gl.RED,gl.UNSIGNED_BYTE,a);});yTexOf=i;return true;};
+  gl.useProgram(ter.p);gl.uniform1i(ter.u.uYT,10);gl.uniform1i(ter.u.uYR,11);gl.uniform1i(ter.u.uYL,12);gl.uniform1i(ter.u.uYC,13);
+  gl.uniform4f(ter.u.uYk,YE.t_off,YE.t_k,YE.rain_k,YE.light_k);gl.uniform1f(ter.u.uHk,YE.h_k);
+  // a month's number at a cell
+  const bil=(arr,m,x,y)=>{const n=FL.nx;let fx=(x+.5)/FC-.5,fy=(y+.5)/FC-.5;fx=Math.max(0,Math.min(n-1,fx));fy=Math.max(0,Math.min(n-1,fy));
+    const ix=Math.min(n-2,Math.floor(fx)),iy=Math.min(n-2,Math.floor(fy)),ax=fx-ix,ay=fy-iy,o=m*NCC+iy*n+ix;
+    return (arr[o]*(1-ax)+arr[o+1]*ax)*(1-ay)+(arr[o+n]*(1-ax)+arr[o+n+1]*ax)*ay;};
+
+  // camera: orbit around a target on the sea-level plane
+  const home=()=>{const r=$('map').getBoundingClientRect();return {az:0.32,el:0.62,dist:r.width/r.height<1.2?4.1:3.0,tx:0.14,tz:0.12};};
+  const cam=home();
+  let quality=Math.min(devicePixelRatio||1,2),lastTouch=-1e9,need=true;
+  const fit=()=>{const r=$('map').getBoundingClientRect(),w=Math.round(r.width*quality),h=Math.round(r.height*quality);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}need=true;};
+  const ptr=new Map();let pinch=0,mid=null,down=null;
+  const touched=()=>{lastTouch=performance.now();$('hint').style.opacity=0;need=true;};
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);down=ptr.size===1?{x:e.clientX,y:e.clientY,t:performance.now(),moved:0}:null;
+    if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];}touched();});
+  const up=e=>{const tap=down&&ptr.size===1&&down.moved<8&&performance.now()-down.t<400;ptr.delete(e.pointerId);pinch=0;mid=null;
+    if(tap&&e.type==='pointerup'){const r=canvas.getBoundingClientRect();doPick((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);}down=null;};
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  const pan=(dx,dy)=>{const s=cam.dist*0.0016,ca=Math.cos(cam.az),sa=Math.sin(cam.az);cam.tx-=(dx*ca+dy*sa)*s;cam.tz-=(-dx*sa+dy*ca)*s;cam.tx=Math.max(-1.2,Math.min(1.2,cam.tx));cam.tz=Math.max(-1.2,Math.min(1.2,cam.tz));};
+  canvas.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+    if(down)down.moved+=Math.abs(dx)+Math.abs(dy);
+    if(ptr.size===1){if(e.shiftKey||e.buttons===2)pan(dx,dy);else{cam.az-=dx*0.006;cam.el=Math.max(0.12,Math.min(1.45,cam.el+dy*0.005));}}
+    else if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pinch)cam.dist=Math.max(0.25,Math.min(5,cam.dist*pinch/d));if(mid)pan(m[0]-mid[0],m[1]-mid[1]);pinch=d;mid=m;}
+    touched();});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.max(0.25,Math.min(5,cam.dist*Math.exp(e.deltaY*0.0012)));touched();},{passive:false});
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('dblclick',()=>{Object.assign(cam,home());touched();});
+
+  // the frame window and the matrices of the current view
+  const win=()=>{if(st.view===1){const id=YID+st.mi;return {k:id,u:0,want:[id,id,id,id],year:true};}
+    const t=Math.max(0,Math.min(LAST,st.t)),k=Math.min(LAST-1,Math.floor(t)),u=t-k;
+    return {k,u,want:[Math.max(0,k-1),k,k+1,Math.min(LAST,k+2)]};};
+  let PV=null,eye=[0,0,0];
+  const setTer=(P,w,use)=>{const u=P.u;gl.useProgram(P.p);
+    use.forEach((s,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,s.h);});
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,use[1].a);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,use[2].a);
+    const wt=wts(w.u,st.mode);gl.uniform4f(u.uW,wt[0],wt[1],wt[2],wt[3]);gl.uniform1f(u.uT,w.u);
+    gl.uniformMatrix4fv(u.uPV,false,PV);gl.uniform1f(u.uK,st.ex/11.25e6);};
+
+  // picking: the cell under a tap, from a pass that writes cell indices
+  let pfb=null,pcol=null,pdep=null,pw=0,ph=0;
+  function doPick(fx,fy){
+    if(!PV)return;
+    const W=canvas.width,H=canvas.height;
+    if(!pfb||pw!==W||ph!==H){
+      if(pfb){gl.deleteFramebuffer(pfb);gl.deleteRenderbuffer(pcol);gl.deleteRenderbuffer(pdep);}
+      pfb=gl.createFramebuffer();pcol=gl.createRenderbuffer();pdep=gl.createRenderbuffer();pw=W;ph=H;
+      gl.bindRenderbuffer(gl.RENDERBUFFER,pcol);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,W,H);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,pdep);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,W,H);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,pfb);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,pcol);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pdep);
+    }
+    const x=Math.max(0,Math.min(W-1,Math.floor(fx*W))),y=Math.max(0,Math.min(H-1,Math.floor((1-fy)*H)));
+    const w=win(),{use}=bindFrames(w.want);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,pfb);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,1,1);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+    setTer(pick,w,use);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);
+    const px=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    st.pick=px[3]>0?px[0]+px[1]*256+px[2]*65536:-1;infoShown='';need=true;
+  }
+  let infoShown='';
+  const dirOf=(u,v)=>['east','northeast','north','northwest','west','southwest','south','southeast'][((Math.round(Math.atan2(v,u)/(Math.PI/4))%8)+8)%8];
+  const riverText=rc=>rc>0?`River: flow about ${nf(10**((rc-.5)/E.river_per_decade%1),1)}·${pow10(Math.floor(E.river_min_log+(rc-.5)/E.river_per_decade))} m³/yr`:'No large river';
+  const showInfo=()=>{
+    const box=$('info');if(st.pick<0){box.style.display='none';return;}
+    if(st.view===1){
+      const y=yData[st.mi];if(!y)return;const i=st.pick,cx=i%G,cy=Math.floor(i/G),m=((Math.round(st.tm)%12)+12)%12,key='y'+st.mi+'_'+m+'_'+i;if(infoShown===key)return;infoShown=key;
+      const f=y.frame,fl=f.a[4*i],sea=fl&1,lake=(fl>>1)&1,rc=fl>>2,s=f.h[i]*E.h_step-E.h_off,dq=f.a[4*i+1]/E.depth_k,dep=dq*dq;
+      const T=bil(y.T,m,cx,cy)*YE.t_k-YE.t_off-YE.h_k*(sea?0:Math.max(0,s)),R=bil(y.R,m,cx,cy)*YE.rain_k;
+      const o=m*NCC+Math.floor(cy/FC)*FL.nx+Math.floor(cx/FC),u=s8(y.WU[o])*YE.wind_scale,v=s8(y.WV[o])*YE.wind_scale;
+      const rows=[`<b>Cell (${cx}, ${cy})</b> · ${sea?'sea':lake?'lake':'land'} · month ${m+1}, era ${nf(YS[st.mi].step/100,2)} million years`];
+      rows.push(sea?`Sea depth ${nf(Math.round(dep/10)*10,0)} m`:lake?`Lake surface ${nf(Math.round(s),0)} m, depth ${nf(Math.round(dep),0)} m`:`Height ${nf(Math.round(s),0)} m`);
+      rows.push(`Temperature ${nf(T,1)} °C`);rows.push(`Rain ${nf(R,1)} mm/day`);rows.push(`Wind ${nf(Math.hypot(u,v),1)} m/s towards the ${dirOf(u,v)}`);
+      if(sea){const cu=s8(y.CU[o])*YE.cur_scale,cv=s8(y.CV[o])*YE.cur_scale,cs=Math.hypot(cu,cv);rows.push(cs>0?`Current ${nf(cs*100,2)} cm/s towards the ${dirOf(cu,cv)}`:'No notable current');}
+      rows.push(`Cloud cover ${nf(y.C[o]/2.55,0)}%`);
+      if(!sea&&!lake)rows.push(riverText(rc));
+      $('infoT').innerHTML=rows.join('<br>');box.style.display='block';return;
+    }
+    const fi=Math.round(Math.max(0,Math.min(LAST,st.t))),key='h'+fi+'_'+st.pick+(FP?'f':'');if(infoShown===key)return;
+    const f=frameOf(fi);if(!f)return;infoShown=key;
+    const i=st.pick,cx=i%G,cy=Math.floor(i/G),fl=f.a[4*i],sea=fl&1,lake=(fl>>1)&1,rc=fl>>2;
+    const s=f.h[i]*E.h_step-E.h_off,dq=f.a[4*i+1]/E.depth_k,dep=dq*dq,rain=(f.a[4*i+2]/E.rain_k)**2,T=f.a[4*i+3]/E.temp_k-E.temp_off;
+    const clim=M.climate[fi];
+    let rows=[`<b>Cell (${cx}, ${cy})</b> · ${sea?'sea':lake?'lake':'land'} · step ${M.steps[fi]}`];
+    if(sea)rows.push(`Sea depth ${nf(Math.round(dep/10)*10,0)} m`);
+    else if(lake)rows.push(`Lake surface ${nf(Math.round(s),0)} m, depth ${nf(Math.round(dep),0)} m`);
+    else rows.push(`Height ${nf(Math.round(s),0)} m`);
+    if(clim){rows.push(`Rain ${nf(Math.round(rain/10)*10,0)} mm/yr`);rows.push(`Yearly temperature ${nf(T,1)} °C`);}
+    else rows.push('No climate yet (birth of the world)');
+    if(clim&&FP){const o=fi*NCC+Math.floor(cy/FC)*FL.nx+Math.floor(cx/FC),pv=(pl,sg)=>sg?s8(FP[pl][o]):FP[pl][o];
+      const u=pv(0,1)*FL.wind_scale,v=pv(1,1)*FL.wind_scale,spd=pv(5,0)*FL.speed_scale,m=Math.hypot(u,v);
+      rows.push(`Yearly wind: ${nf(spd,1)} m/s, ${m<.3*spd?'turning with the seasons, mostly towards':'mostly blowing towards'} the ${dirOf(u,v)}`);
+      if(sea){const cu=pv(2,1)*FL.cur_scale,cv=pv(3,1)*FL.cur_scale,cs=Math.hypot(cu,cv);rows.push(cs>0?`Current ${nf(cs*100,2)} cm/s towards the ${dirOf(cu,cv)}`:'No notable current');}
+      rows.push(`Cloud cover ${nf(pv(4,0)/2.55,0)}%`);}
+    if(!sea&&!lake)rows.push(riverText(rc));
+    $('infoT').innerHTML=rows.join('<br>');box.style.display='block';
+  };
+  $('infoX').addEventListener('click',()=>{st.pick=-1;showInfo();need=true;});
+
+  // readouts and charts
+  const lin=(a,t)=>{const k=Math.min(LAST-1,Math.floor(t)),u=t-k,x=a[k],y=a[k+1];if(x!=null&&y!=null)return x+(y-x)*u;const n=u<.5?x:y;return n==null?null:n;};
+  const myr=fi=>M.steps[fi]*M.years_per_step/1e6;
+  const timeLabel=t=>{const y=lin(M.steps,t)*M.years_per_step;return y<1?'Birth of the world':y<1e6?nf(y/1000,0)+' thousand years':nf(y/1e6,2)+' million years';};
+  const ticks=(lo,hi,n)=>{const s0=(hi-lo)/n,p=10**Math.floor(Math.log10(s0)),s=[1,2,2.5,5,10].map(f=>f*p).find(f=>f>=s0);const o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(10));return o;};
+  const CH=[['sea_level','Sea level, m',0,'m'],['land_pct','Land, % of the world',1,'%'],['t_land','Mean land temperature, °C',1,'°C'],['rain_land','Mean land rain, mm a year',0,'mm'],['peak','Highest peak, m',0,'m'],['wind','Yearly mean wind over the whole world, m/s',2,'m/s'],['cloud','Mean cloud cover over the whole world, %',1,'%']];
+  $('charts').innerHTML=CH.map(([k,cap])=>`<figure><figcaption>${cap}</figcaption><svg id="c_${k}" role="img" aria-label="${cap} over time"></svg><div class="tip" id="c_${k}t"></div></figure>`).join('');
+  const seek=t=>{setPlay(false);if(st.view===1){$('v0').checked=true;setView(0);}st.t=Math.max(0,Math.min(LAST,t));clearTrail();need=true;};
+  const charts=CH.map(([k,cap,d,unit])=>{
+    const svg=$('c_'+k),tip=$('c_'+k+'t'),arr=S[k],o={};
+    const draw=()=>{
+      const W=svg.clientWidth||300,H=150,ml=50,mr=12,mt=10,mb=26;
+      svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+      const v=arr.filter(x=>x!=null);let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
+      const X=fi=>ml+myr(fi)/myr(LAST)*(W-ml-mr),Y=y=>mt+(hi-y)/(hi-lo)*(H-mt-mb);
+      Object.assign(o,{X,Y,W,H,ml,mr,mt,mb});
+      let s='';
+      for(const t of ticks(lo,hi,3))s+=`<line class="g" x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${ml-6}" y="${Y(t)+4}" text-anchor="end">${nf(t,d&&hi-lo<5?1:0)}</text>`;
+      for(let m=0;m<=7;m+=W>440?1:2){const fi=M.steps.findIndex(x=>x*M.years_per_step>=m*1e6);if(fi>=0)s+=`<text class="ax" x="${X(fi)}" y="${H-7}" text-anchor="middle">${m}</text>`;}
+      let path='',pen=false;arr.forEach((y,fi)=>{if(y==null){pen=false;return;}path+=(pen?'L':'M')+X(fi).toFixed(1)+','+Y(y).toFixed(1);pen=true;});
+      s+=`<path class="ln" stroke="var(--s1)" d="${path}"/>`;
+      s+=`<line class="hv" id="c_${k}h" y1="${mt}" y2="${H-mb}" style="display:none"/><g id="c_${k}m"><line class="mk" y1="${mt}" y2="${H-mb}"/><circle class="mkd" r="5"/></g>`;
+      svg.innerHTML=s;mark();
+    };
+    const tOf=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*(o.W/r.width),y=(x-o.ml)/(o.W-o.ml-o.mr)*myr(LAST);let fi=M.steps.findIndex(s=>s*M.years_per_step/1e6>=y);if(fi<0)fi=LAST;
+      if(fi>0){const a=myr(fi-1),b=myr(fi);return fi-1+Math.max(0,Math.min(1,(y-a)/(b-a)));}return 0;};
+    const mark=()=>{const g=$('c_'+k+'m');if(!g||!o.X)return;const t=Math.max(0,Math.min(LAST,st.t)),k0=Math.min(LAST-1,Math.floor(t)),x=o.X(k0)+(o.X(k0+1)-o.X(k0))*(t-k0),y=lin(arr,t);
+      g.children[0].setAttribute('x1',x);g.children[0].setAttribute('x2',x);g.children[1].style.display=y==null?'none':'';if(y!=null){g.children[1].setAttribute('cx',x);g.children[1].setAttribute('cy',o.Y(y));}};
+    const hover=e=>{if(!o.X)return;const t=tOf(e),k0=Math.min(LAST-1,Math.floor(t)),x=o.X(k0)+(o.X(k0+1)-o.X(k0))*(t-k0),y=lin(arr,t),h=$('c_'+k+'h');
+      h.setAttribute('x1',x);h.setAttribute('x2',x);h.style.display='';tip.textContent=`${timeLabel(t)}: ${y==null?'none yet':nf(y,d)+' '+unit}`;tip.style.display='block';
+      const r=svg.getBoundingClientRect(),px=x/o.W*r.width;tip.style.left=Math.max(4,Math.min(px+12,r.width-tip.offsetWidth-4))+'px';};
+    let pd=null;   // a tap seeks; a sideways drag scrubs; an up-down drag scrolls the page
+    svg.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,drag:false,id:e.pointerId};});
+    svg.addEventListener('pointermove',e=>{hover(e);if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
+      if(!pd.drag&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){pd.drag=true;svg.setPointerCapture(pd.id);}if(pd.drag)seek(tOf(e));});
+    svg.addEventListener('pointerup',e=>{if(pd&&!pd.drag&&Math.abs(e.clientX-pd.x)+Math.abs(e.clientY-pd.y)<10)seek(tOf(e));pd=null;});
+    svg.addEventListener('pointercancel',()=>{pd=null;});
+    svg.addEventListener('pointerleave',()=>{tip.style.display='none';const h=$('c_'+k+'h');if(h)h.style.display='none';});
+    new ResizeObserver(draw).observe(svg);
+    return {draw,mark};
+  });
+  {const a=S.sea_level.filter(x=>x!=null),l=S.land_pct,p=S.peak;
+   $('sh').textContent=`Sea level falls ${nf(Math.round(a[0]-a[a.length-1]),0)} m, land grows from ${nf(l[0],0)}% to ${nf(l[LAST],0)}%, highest peak ${nf(Math.round(p[LAST]),0)} m`;}
+  $('sz').textContent=`Data downloaded: the history ${nf(M.total/1e6,1)} MB, loaded as you watch; each era of the one-year view adds about ${nf(M.total_years/M.years.list.length/1e6,1)} MB, loaded when you pick it.`;
+  const LEG={1:['linear-gradient(90deg,#408050,#9e9e61 15%,#99734f 35%,#85756e 60%,#f5f5f7)',['0 m','2,000','4,000','6,500 m']],2:['linear-gradient(90deg,#edefe0,#8ea6b0 35%,#08408c)',['dry','800','3,000 mm/yr']],3:['linear-gradient(90deg,#3b63db,#ebe8e0 50%,#d9433a)',['−30 °C','0 °C','30 °C']],4:['linear-gradient(90deg,#1a1a12,#8a7a40 55%,#ffd75e)',['weak','','strong']]};
+  const SW=[['#f5f7fc','snow and ice'],['#8f8c78','tundra'],['#ccb380','desert'],['#a8a366','steppe'],['#73914d','grassland'],['#336b38','forest'],['#175226','rainforest'],['#786f68','steep rock']];
+  const legend=()=>{let L=LEG[st.layer];if(st.view===1&&st.layer===2)L=['linear-gradient(90deg,#edefe0,#8ea6b0 35%,#08408c)',['dry','2.5','10 mm/day']];$('legend').innerHTML=L?`<div class="bar" style="background:${L[0]}"></div><div class="ticks">${L[1].map(x=>`<span>${x}</span>`).join('')}</div>`:`<div class="sw">${SW.map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;};
+
+  // the year view: milestone chips, month chips, month slider, month length, the charts of the year
+  $('ms').innerHTML=YS.map((y,i)=>`<button type="button" data-i="${i}">${nf(y.step/100,2)}</button>`).join('');
+  $('months').innerHTML=Array.from({length:12},(_,m)=>`<button type="button" data-m="${m}">M${m+1}<i></i></button>`).join('');
+  const monthEls=[...$('months').children];
+  const YCH=[['t_land','Mean land temperature, °C',1,'°C','#e76624'],['rain_land','Mean land rain, mm a day',2,'mm/day','#338ced'],['snow','Land below −2 °C, % of the land',0,'%','#00a888'],['cloud','Cloud cover over the whole world, %',0,'%','#9fb3b9']];
+  $('ycharts').innerHTML=YCH.map(([k,cap])=>`<figure><figcaption>${cap}</figcaption><svg id="y_${k}" role="img" aria-label="${cap} through the year"></svg><div class="tip" id="y_${k}t"></div></figure>`).join('');
+  const ycharts=YCH.map(([k,cap,d,unit,col])=>{
+    const svg=$('y_'+k),tip=$('y_'+k+'t'),o={},arr=()=>YS[st.mi].stats[k];
+    const mark=()=>{const g=$('y_'+k+'m');if(!g||!o.X)return;const x=o.X(st.tm);g.children[0].setAttribute('x1',x);g.children[0].setAttribute('x2',x);g.children[1].setAttribute('cx',x);g.children[1].setAttribute('cy',o.Y(atm(arr(),st.tm,st.mode)));};
+    const draw=()=>{const a=arr(),W=svg.clientWidth||300,H=150,ml=44,mr=10,mt=10,mb=26;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+      const pts=[];let lo=Infinity,hi=-Infinity;for(let i=0;i<=240;i++){const tm=i/20,v=atm(a,tm,st.mode);pts.push([tm,v]);if(v<lo)lo=v;if(v>hi)hi=v;}
+      const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;const X=tm=>ml+tm/12*(W-ml-mr),Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);Object.assign(o,{X,Y,W,H,ml,mr,mt,mb});
+      let q='';for(const t of ticks(lo,hi,3))q+=`<line class="g" x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${ml-6}" y="${Y(t)+4}" text-anchor="end">${nf(t,d&&hi-lo<5?1:0)}</text>`;
+      for(let m=0;m<12;m++)if(W>440||m%2===0)q+=`<text class="ax" x="${X(m)}" y="${H-7}" text-anchor="middle">M${m+1}</text>`;
+      q+=`<path class="ln" stroke="${col}" d="M${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')}"/>`;
+      for(let m=0;m<=12;m++)q+=`<circle fill="${col}" stroke="var(--panel)" stroke-width="2" r="4" cx="${X(m)}" cy="${Y(a[m%12])}"/>`;
+      q+=`<line class="hv" id="y_${k}h" y1="${mt}" y2="${H-mb}" style="display:none"/><g id="y_${k}m"><line class="mk" y1="${mt}" y2="${H-mb}"/><circle class="mkd" r="5"/></g>`;svg.innerHTML=q;mark();};
+    const tOf=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*(o.W/r.width);return Math.max(0,Math.min(11.999,(x-o.ml)/(o.W-o.ml-o.mr)*12));};
+    const hover=e=>{if(!o.X)return;const tm=tOf(e),h=$('y_'+k+'h');h.setAttribute('x1',o.X(tm));h.setAttribute('x2',o.X(tm));h.style.display='';
+      tip.textContent=`M${Math.floor(tm)%12+1} + ${nf(tm-Math.floor(tm),2)} month: ${nf(atm(arr(),tm,st.mode),d)} ${unit}`;tip.style.display='block';
+      const r=svg.getBoundingClientRect(),px=o.X(tm)/o.W*r.width;tip.style.left=Math.max(4,Math.min(px+12,r.width-tip.offsetWidth-4))+'px';};
+    let pd=null;const go=tm=>{setPlay(false);st.tm=tm;clearTrail();need=true;};
+    svg.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,drag:false,id:e.pointerId};});
+    svg.addEventListener('pointermove',e=>{hover(e);if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(!pd.drag&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){pd.drag=true;svg.setPointerCapture(pd.id);}if(pd.drag)go(tOf(e));});
+    svg.addEventListener('pointerup',e=>{if(pd&&!pd.drag&&Math.abs(e.clientX-pd.x)+Math.abs(e.clientY-pd.y)<10)go(tOf(e));pd=null;});
+    svg.addEventListener('pointercancel',()=>{pd=null;});
+    svg.addEventListener('pointerleave',()=>{tip.style.display='none';const h=$('y_'+k+'h');if(h)h.style.display='none';});
+    new ResizeObserver(draw).observe(svg);return {draw,mark};});
+  const ydraw=()=>{ycharts.forEach(c=>c.draw());const ys=YS[st.mi].stats.t_land,lo=Math.min(...ys),hi=Math.max(...ys);
+    $('ysh').textContent=`One year at ${nf(YS[st.mi].step/100,2)} million years: land temperature from ${nf(lo,1)} °C (month ${ys.indexOf(lo)+1}) to ${nf(hi,1)} °C (month ${ys.indexOf(hi)+1})`;};
+  const pickMilestone=i=>{st.mi=i;st.t=yPos(i);loadYear(i);[...$('ms').children].forEach((b,j)=>b.classList.toggle('on',j===i));seeded=-1;clearTrail();flowNote();ydraw();infoShown='';need=true;};
+  const setView=v=>{st.view=v;$('histCtl').hidden=v===1;$('yearCtl').hidden=v===0;$('yearSec').hidden=v===0;$('l4l').hidden=v===0;
+    $('rSl').textContent=v?'land temperature':'sea level';$('rLl').textContent=v?'land rain a day':'land';$('rPl').textContent=v?'land below −2 °C':'highest peak';
+    if(v===0&&st.layer===4){st.layer=0;$('l0').checked=true;}
+    if(v===1){let b=0;YS.forEach((y,i)=>{if(Math.abs(yPos(i)-st.t)<Math.abs(yPos(b)-st.t))b=i;});pickMilestone(b);}
+    legend();seeded=-1;clearTrail();flowNote();infoShown='';need=true;};
+  $('view').addEventListener('change',e=>setView(+e.target.value));
+  $('ms').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickMilestone(+b.dataset.i);});
+  $('months').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.tm=+b.dataset.m;clearTrail();need=true;});
+  $('ym').addEventListener('input',e=>{setPlay(false);st.tm=(+e.target.value/100)%12;clearTrail();need=true;});
+  $('spm').addEventListener('input',e=>{st.spm=SPM[+e.target.value];$('spmv').textContent=nf(st.spm,st.spm<1?2:0).replace(/(\.\d*[1-9])0+$|\.0+$/,'$1')+' s';need=true;});
+
+  // one frame
+  let fps=60,cnt=0,t0=0,acc=0,prev=0,slow=0,waiting=false;const STEP=1000/60;
+  function render(){
+    const w=win(),{use,ok}=bindFrames(w.want);
+    {const f=w.year?(yData[st.mi]&&yData[st.mi].frame):frameOf(Math.round(Math.max(0,Math.min(LAST,st.t))));if(f)seaNow=f.a;}
+    if(st.flow&&(w.year?yData[st.mi]:FP))stepTrail(w);
+    if(!w.year)frameOf(Math.min(LAST,w.k+CK));
+    waiting=!ok;
+    const W=canvas.width,H=canvas.height;gl.viewport(0,0,W,H);
+    gl.clearColor(.03,.08,.10,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.p);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);
+    const ce=Math.cos(cam.el);eye=[cam.tx+cam.dist*Math.sin(cam.az)*ce,cam.dist*Math.sin(cam.el),cam.tz+cam.dist*Math.cos(cam.az)*ce];
+    PV=mul(persp(0.62,W/H,0.01,30),look(eye,[cam.tx,0,cam.tz]));
+    gl.enable(gl.DEPTH_TEST);setTer(ter,w,use);const u=ter.u;
+    gl.uniform3f(u.uCam,eye[0],eye[1],eye[2]);gl.uniform1i(u.uLay,st.layer);
+    gl.uniform1f(u.uRiv,st.riv===0?0:st.riv===1?1+(10-E.river_min_log)*E.river_per_decade:1);
+    gl.uniform1f(u.uClim,w.year?1:M.climate[w.k]+(M.climate[w.k+1]-M.climate[w.k])*w.u);
+    const yOK=w.year&&yUp(st.mi);gl.uniform1i(u.uYear,yOK?1:0);
+    if(yOK){const mw=wts(st.tm-Math.floor(st.tm),st.mode),mo=mons(st.tm);gl.uniform4i(u.uMo,mo[0],mo[1],mo[2],mo[3]);gl.uniform4f(u.uMw,mw[0],mw[1],mw[2],mw[3]);}
+    gl.uniform1f(u.uPickOn,st.pick>=0?1:0);if(st.pick>=0)gl.uniform2f(u.uPick,st.pick%G,Math.floor(st.pick/G));
+    if(!w.year)cloudUp(w.k);gl.uniform1f(u.uCloud,st.cloud&&(w.year?yOK:FP)?1:0);gl.uniform1f(u.uTime,performance.now()/1000);
+    gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,trT);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,cloudT[0]);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,cloudT[1]);
+    gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);
+    if(w.year){const mm=Math.floor(st.tm)%12,ys=YS[st.mi].stats,lab=nf(YS[st.mi].step/100,2)+' million years';
+      $('hud').textContent=`Era ${lab} · month ${mm+1}`+(waiting||!yOK?' · loading…':'');
+      $('when').textContent='Month '+(mm+1);
+      $('fr').textContent=`era ${lab} · ${nf(fps,0)} fps`;
+      $('ym').value=Math.round(st.tm*100);
+      $('rS').textContent=nf(atm(ys.t_land,st.tm,st.mode),1)+' °C';$('rL').textContent=nf(atm(ys.rain_land,st.tm,st.mode),2)+' mm';
+      $('rP').textContent=nf(atm(ys.snow,st.tm,st.mode),0)+'%';
+      const f=(st.tm%1);monthEls.forEach((b,i)=>{const on=i===mm;b.classList.toggle('on',on);b.firstElementChild.style.width=on?(f*100)+'%':'0';});
+      ycharts.forEach(c=>c.mark());
+    }else{
+      const t=Math.max(0,Math.min(LAST,st.t)),fi=Math.round(t),step=Math.round(lin(M.steps,t));
+      $('hud').textContent=`Step ${step} · ${timeLabel(t)}`+(waiting?' · loading…':'');
+      $('when').textContent=timeLabel(t);
+      $('fr').textContent=`step ${step} · frame ${fi+1}/${NF} · ${nf(fps,0)} fps`;
+      $('tm').value=Math.round(t*100);
+      const sv=lin(S.sea_level,t);$('rS').textContent=sv==null?'–':nf(Math.round(sv),0)+' m';
+      $('rL').textContent=nf(lin(S.land_pct,t),1)+'%';$('rP').textContent=nf(Math.round(lin(S.peak,t)),0)+' m';
+    }
+    charts.forEach(c=>c.mark());showInfo();
+    need=false;
+  }
+  function loop(ts){
+    requestAnimationFrame(loop);
+    if(!prev){prev=t0=ts;return;}
+    const dt=ts-prev;acc+=dt;prev=ts;
+    if(acc<STEP*0.95)return;
+    const adv=Math.min(acc,100)/1000;acc=Math.min(acc-STEP,STEP);
+    const spin=st.spin&&ts-lastTouch>4000;
+    if(!st.play&&!spin&&!need&&!waiting&&!(st.flow&&(st.view===1?yData[st.mi]:FP)))return;
+    cnt++;if(ts-t0>=1000){fps=cnt*1000/(ts-t0);cnt=0;t0=ts;
+      if((st.play||spin)&&fps<44&&quality>1){if(++slow>=2){quality=Math.max(1,quality-0.25);slow=0;fit();}}else slow=0;}
+    if(spin)cam.az+=0.0012;
+    if(st.play&&!waiting){if(st.view===1)st.tm=(st.tm+adv/st.spm)%12;else{st.t+=adv/st.spf;if(st.t>=LAST){st.t=LAST;setPlay(false);}}}
+    render();
+  }
+  const setPlay=p=>{if(p&&st.view===0&&st.t>=LAST)st.t=0;st.play=p;$('ico').setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z');cnt=0;t0=prev;need=true;};
+  $('play').addEventListener('click',()=>setPlay(!st.play));
+  $('tm').addEventListener('input',e=>{setPlay(false);st.t=+e.target.value/100;clearTrail();need=true;});
+  $('spf').addEventListener('input',e=>{st.spf=SPF[+e.target.value];$('spfv').textContent=nf(st.spf,st.spf<1?2:0).replace(/(\.\d*[1-9])0+$|\.0+$/,'$1')+' s';need=true;});
+  $('ex').addEventListener('input',e=>{st.ex=+e.target.value;$('exv').textContent='×'+st.ex;need=true;});
+  for(const [id,key] of [['mode','mode'],['layer','layer'],['riv','riv'],['cam','spin'],['flow','flow'],['cloud','cloud']])$(id).addEventListener('change',e=>{const v=+e.target.value;st[key]=key==='spin'?v===1:v;if(key==='layer')legend();if(key==='flow'){clearTrail();flowNote();}if(key==='mode')ycharts.forEach(c=>c.draw());need=true;});
+  legend();
+  new ResizeObserver(fit).observe($('map'));
+  window.__hist={st,frameOf,M,yData,setView,pickMilestone,get got(){return got;},get loadingNow(){return loadingNow;},flowProbe:fi=>FP?[0,1,2,3].map(p=>Array.from(FP[p].subarray(fi*NCC,(fi+1)*NCC),s8)).concat([Array.from(FP[4].subarray(fi*NCC,(fi+1)*NCC))]):null};
+  loader().catch(fail);
+  // first frames: wait for chunk 0, then start
+  await new Promise(res=>{const tick=()=>{if(bytes[0]){const f=frameOf(0),g=frameOf(1);if(f&&g)return res();}setTimeout(tick,50);};tick();});
+  $('load').remove();
+  setPlay(st.play);fit();render();
+  flowNote();loadFlow().catch(fail);
+  requestAnimationFrame(loop);
+}
+function fail(e){const l=$('load');if(l)l.textContent='Cannot run: '+e.message;else{const h=$('hud');if(h)h.textContent='Error: '+e.message;}console.error(e);}
+main().catch(fail);
+}
+</script>
+</body>
+</html>
